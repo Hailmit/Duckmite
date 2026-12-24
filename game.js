@@ -142,6 +142,7 @@
     shakeTime: 0,
     shakeMag: 0,
     celebrateTimer: 0,
+    angryTimer: 0,
     time: 0,
     fossilsTotal: 0
   };
@@ -357,6 +358,7 @@
     state.currentEgg = state.nextEgg;
     state.nextEgg = makeRandomEgg(true);
     state.recoil = 1.0;
+    state.angryTimer = 0.32;
     audio.playShoot();
   }
 
@@ -776,6 +778,7 @@
     if (state.stompFootAnim > 0) state.stompFootAnim = Math.max(0, state.stompFootAnim - dt * 1.4);
     if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
     if (state.celebrateTimer > 0) state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
+    if (state.angryTimer > 0) state.angryTimer = Math.max(0, state.angryTimer - dt);
 
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
@@ -958,10 +961,11 @@
 
     ctx.restore(); // End playfield clip so slingshot & dinos sit freely on the wood deck
 
-    // 9. Wooden Y-Slingshot & 2 reactive Chibi Dinos on the stone deck
+    // 9. Wooden Y-Slingshot & 2 reactive Meme White Ducks on the stone deck
     let dinoMood = 'idle';
     if (state.celebrateTimer > 0) dinoMood = 'celebrate';
     else if (inDanger) dinoMood = 'panic';
+    else if (state.angryTimer > 0 || state.stompFootAnim > 0.3) dinoMood = 'angry';
 
     renderer.drawSlingshotAndDinos(
       SHOOTER_X,

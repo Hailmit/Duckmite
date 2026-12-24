@@ -641,8 +641,8 @@ class DinoRenderer {
   drawSlingshotAndDinos(cx, cy, angle, recoil, currentEgg, nextEgg, dinoMood, time) {
     const ctx = this.ctx;
 
-    // 1. Left Chibi White Duck (with tropical jungle leaf crown) + Woven Next Egg Nest!
-    this._drawChibiDuck(cx - 128, cy + 8, -1, dinoMood, time, 'leaf');
+    // 1. Left Meme White Duck (with iconic bowl-cut hair!) + Woven Next Egg Nest
+    this._drawMemeDuck(cx - 126, cy + 12, dinoMood, time, 'bowlcut', angle);
     if (nextEgg) {
       ctx.save();
       ctx.fillStyle = '#854d1c';
@@ -661,8 +661,8 @@ class DinoRenderer {
       this.drawEgg(nextEgg, cx - 72, cy + 10, time, 0.72);
     }
 
-    // 2. Right Chibi White Duck (with matching jungle hibiscus flower!)
-    this._drawChibiDuck(cx + 126, cy + 8, 1, dinoMood, time + 0.7, 'hibiscus');
+    // 2. Right Meme White Duck (with sprouting pink flower!)
+    this._drawMemeDuck(cx + 126, cy + 12, dinoMood, time + 1.1, 'flower', angle);
 
     // 3. Classic PopCap Wooden Y-Slingshot
     ctx.save();
@@ -748,123 +748,340 @@ class DinoRenderer {
     }
   }
 
-  _drawChibiDuck(x, y, facing, mood, time, accessory = 'leaf') {
+  /**
+   * Iconic Derpy Meme White Duck (thick dark-brown outline, chubby blob body,
+   * huge round eyes with tiny dot pupils, puffy yellow duck lips with 2 nostrils).
+   * Supports 5 live expressions: 'idle', 'shy', 'bored', 'angry', 'celebrate', 'panic'!
+   */
+  _drawMemeDuck(x, y, mood, time, variant = 'bowlcut', aimAngle = -Math.PI / 2) {
     const ctx = this.ctx;
-    ctx.save();
+    const INK = '#453e37';
 
-    let bounce = Math.sin(time * 4.8) * 2.5;
-    let tilt = Math.sin(time * 2.4) * 0.04;
-    let scaleX = 1;
-    let scaleY = 1;
-
-    if (mood === 'celebrate') {
-      bounce = -Math.abs(Math.sin(time * 14)) * 15;
-      tilt = Math.sin(time * 14) * 0.16;
-      scaleX = 1.05;
-      scaleY = 0.97;
-    } else if (mood === 'panic') {
-      bounce = Math.sin(time * 28) * 2.5;
-      tilt = Math.sin(time * 28) * 0.1;
+    // Cycle idle sub-expressions gently every few seconds (derpy -> shy 👉👈 -> smug/bored!)
+    let expr = mood;
+    if (mood === 'idle') {
+      const cycle = Math.floor(time * 0.35 + (variant === 'flower' ? 1.5 : 0)) % 4;
+      if (cycle === 2) expr = 'shy';
+      else if (cycle === 3) expr = 'bored';
     }
 
-    // Grounded dual-layer ambient contact shadow on the wooden deck
-    ctx.fillStyle = 'rgba(28, 16, 6, 0.42)';
+    ctx.save();
+
+    let bounce = Math.sin(time * 4.5) * 2.2;
+    let tilt = Math.sin(time * 2.2) * 0.035;
+    if (expr === 'celebrate') {
+      bounce = -Math.abs(Math.sin(time * 13)) * 13;
+      tilt = Math.sin(time * 13) * 0.12;
+    } else if (expr === 'panic') {
+      bounce = Math.sin(time * 26) * 2.4;
+      tilt = Math.sin(time * 26) * 0.07;
+    } else if (expr === 'angry') {
+      bounce = -3;
+      tilt = variant === 'bowlcut' ? 0.08 : -0.08;
+    }
+
+    // Grounded soft shadow on wooden deck
+    ctx.fillStyle = 'rgba(28, 16, 6, 0.38)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 32, 24, 7.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(28, 16, 6, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(x, y + 33, 30, 9.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 27, 25, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.translate(x, y + bounce);
-    ctx.scale(facing * scaleX, scaleY);
     ctx.rotate(tilt);
 
-    if (this.duckLoaded) {
-      const sprite = this.duckWarmCanvas || this.duckImage;
-      const drawH = 74;
-      const drawW = drawH * (sprite.width / sprite.height);
-      // Warm soft sunlight drop shadow behind character to seat it in the jungle lighting
-      ctx.save();
-      ctx.shadowColor = 'rgba(55, 32, 10, 0.35)';
-      ctx.shadowBlur = 6;
-      ctx.shadowOffsetY = 2;
-      ctx.drawImage(sprite, -drawW / 2, -drawH / 2 - 4, drawW, drawH);
-      ctx.restore();
-    } else {
-      ctx.fillStyle = '#fff9eb';
-      ctx.strokeStyle = '#7c6a52';
-      ctx.lineWidth = 2;
+    // 1. Cute little yellow webbed feet sticking out bottom
+    ctx.fillStyle = '#f9b81e';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
+    for (const fx of [-11, 11]) {
       ctx.beginPath();
-      ctx.arc(0, 6, 18, 0, Math.PI * 2);
+      ctx.ellipse(fx, 24, 9, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -12, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#f59f00';
-      ctx.beginPath();
-      ctx.ellipse(-10, -10, 8, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    // Prehistoric Jungle Accessory tying each duck naturally into the background!
-    if (accessory === 'leaf') {
-      // Cute tropical green leaf tucked on top of head
-      ctx.save();
-      ctx.translate(6, -34);
-      ctx.rotate(0.45);
-      ctx.fillStyle = '#51cf66';
-      ctx.strokeStyle = '#1b5e20';
-      ctx.lineWidth = 1.6;
+    // 2. Plump blobby white duck body (classic tall-oval meme silhouette!)
+    const bodyGrad = ctx.createLinearGradient(-20, -32, 20, 26);
+    bodyGrad.addColorStop(0, '#fffdf9');
+    bodyGrad.addColorStop(0.75, '#fbf7ee');
+    bodyGrad.addColorStop(1, '#ebe2d1');
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-24, 22);
+    ctx.bezierCurveTo(-28, 4, -25, -24, -15, -31);
+    ctx.bezierCurveTo(-6, -37, 6, -37, 15, -31);
+    ctx.bezierCurveTo(25, -24, 28, 4, 24, 22);
+    ctx.quadraticCurveTo(0, 28, -24, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. Variant Head Accessories (Bowl-cut bangs OR sprouting pink flower!)
+    if (variant === 'bowlcut') {
+      ctx.fillStyle = '#534a43';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 10, 5, 0, 0, Math.PI * 2);
+      ctx.moveTo(-23, -19);
+      ctx.bezierCurveTo(-24, -36, -12, -40, 0, -40);
+      ctx.bezierCurveTo(12, -40, 24, -36, 23, -19);
+      // Cute choppy bangs
+      ctx.lineTo(14, -22);
+      ctx.lineTo(11, -26);
+      ctx.lineTo(7, -22);
+      ctx.lineTo(0, -25);
+      ctx.lineTo(-6, -22);
+      ctx.lineTo(-11, -26);
+      ctx.lineTo(-15, -21);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
+    } else if (variant === 'flower' || expr === 'celebrate') {
+      // Sprouting pink flower stem on top of head!
+      ctx.strokeStyle = '#58b347';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(-8, 0);
-      ctx.lineTo(8, 0);
+      ctx.moveTo(0, -35);
+      ctx.quadraticCurveTo(2, -42, 0, -46);
       ctx.stroke();
-      ctx.restore();
-    } else if (accessory === 'hibiscus') {
-      // Cute orange-red hibiscus flower (matching the flowers in the jungle background!)
+
       ctx.save();
-      ctx.translate(10, -30);
+      ctx.translate(0, -47);
       for (let i = 0; i < 5; i++) {
-        const a = (i * Math.PI * 2) / 5;
-        ctx.fillStyle = i % 2 === 0 ? '#ff6b35' : '#ff922b';
-        ctx.strokeStyle = '#7c2508';
-        ctx.lineWidth = 1.2;
+        const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+        ctx.fillStyle = '#ff9ebb';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(Math.cos(a) * 5.2, Math.sin(a) * 5.2, 4.5, 3.4, a, 0, Math.PI * 2);
+        ctx.arc(Math.cos(a) * 4.5, Math.sin(a) * 4.5, 3.6, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
       ctx.fillStyle = '#ffe066';
       ctx.beginPath();
-      ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+      ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    if (mood === 'panic') {
-      ctx.fillStyle = '#74c0fc';
-      ctx.strokeStyle = '#1864ab';
-      ctx.lineWidth = 1.5;
+    // 4. HUGE Round Meme Eyes + Live Tracking Dot Pupils!
+    const lookX = Math.cos(aimAngle) * 2.8;
+    const lookY = Math.sin(aimAngle) * 2.2;
+    const eyeY = -14;
+    const eyeR = 9.2;
+
+    for (const ex of [-10.5, 10.5]) {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(16, -34);
-      ctx.quadraticCurveTo(10, -23, 16, -21);
-      ctx.quadraticCurveTo(22, -23, 16, -34);
+      ctx.arc(ex, eyeY, eyeR, 0, Math.PI * 2);
       ctx.fill();
+
+      // Clip inside eye for tears / half-lids
+      ctx.save();
+      ctx.clip();
+
+      if (expr === 'panic') {
+        // Huge watery blue tears filling the bottom half of eyes!
+        ctx.fillStyle = '#99e2ff';
+        ctx.beginPath();
+        ctx.arc(ex, eyeY + 5, eyeR * 0.95, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Big shiny crying pupils
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(ex, eyeY - 0.5, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ex - 1.5, eyeY - 2, 1.8, 0, Math.PI * 2);
+        ctx.arc(ex + 1.5, eyeY + 1, 1.0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Iconic tiny derpy black dot pupil!
+        let px = ex + lookX;
+        let py = eyeY + lookY;
+        if (expr === 'shy') { px = ex + 3.4; py = eyeY - 1; }
+        else if (expr === 'celebrate') { px = ex; py = eyeY - 2.5; }
+        else if (expr === 'bored') { px = ex; py = eyeY + 1.2; }
+
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Half-lidded bored eyelids (image #8!)
+        if (expr === 'bored') {
+          ctx.fillStyle = '#fbf7ee';
+          ctx.fillRect(ex - eyeR - 2, eyeY - eyeR - 2, eyeR * 2 + 4, eyeR * 0.95);
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(ex - eyeR, eyeY - 0.5);
+          ctx.lineTo(ex + eyeR, eyeY - 0.5);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore(); // end clip
+
+      // Crisp eye outline
+      ctx.beginPath();
+      ctx.arc(ex, eyeY, eyeR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Eyebrows (Angry V-brows OR Sad Worried Brows!)
+    if (expr === 'angry') {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-18, -23);
+      ctx.lineTo(-4, -18);
+      ctx.moveTo(18, -23);
+      ctx.lineTo(4, -18);
+      ctx.stroke();
+    } else if (expr === 'panic') {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-18, -21);
+      ctx.quadraticCurveTo(-11, -24, -4, -26);
+      ctx.moveTo(18, -21);
+      ctx.quadraticCurveTo(11, -24, 4, -26);
+      ctx.stroke();
+      // Tiny teardrop spilling out
+      ctx.fillStyle = '#8ce6ff';
+      ctx.beginPath();
+      ctx.ellipse(-18, -5, 3, 2, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(18, -5, 3, 2, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 6. Iconic Puffy Yellow Duck Beak / Lips with 2 Nostril Dots!
+    ctx.save();
+    ctx.fillStyle = '#f9b81e';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    if (expr === 'panic') {
+      // Trembling wavy sad beak (image #5!)
+      ctx.beginPath();
+      ctx.moveTo(-13, 2);
+      ctx.quadraticCurveTo(-6, -7, 0, -7);
+      ctx.quadraticCurveTo(6, -7, 13, 2);
+      ctx.quadraticCurveTo(14, 9, 6, 8);
+      ctx.quadraticCurveTo(0, 4, -6, 8);
+      ctx.quadraticCurveTo(-14, 9, -13, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Wavy sad mouth crease
+      ctx.beginPath();
+      ctx.moveTo(-9, 3);
+      ctx.quadraticCurveTo(-3, -1, 0, 2);
+      ctx.quadraticCurveTo(4, -1, 9, 3);
+      ctx.stroke();
+    } else {
+      // Classic wide puffy yellow duck lips!
+      ctx.beginPath();
+      ctx.moveTo(-16, -1);
+      ctx.quadraticCurveTo(-8, -3, -5, -7);
+      ctx.quadraticCurveTo(0, -10, 5, -7);
+      ctx.quadraticCurveTo(8, -3, 16, -1);
+      ctx.bezierCurveTo(19, 4, 14, 11, 0, 11);
+      ctx.bezierCurveTo(-14, 11, -19, 4, -16, -1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Mouth line (flat annoyed for angry/bored, gentle smile for idle/celebrate)
+      ctx.beginPath();
+      if (expr === 'angry' || expr === 'bored') {
+        ctx.moveTo(-11, 4);
+        ctx.lineTo(11, 4);
+      } else {
+        ctx.moveTo(-11, 2.5);
+        ctx.quadraticCurveTo(0, 7.5, 11, 2.5);
+      }
+      ctx.stroke();
+    }
+
+    // Two iconic tiny nostril dots!
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(-2.5, -4, 1.35, 0, Math.PI * 2);
+    ctx.arc(2.5, -4, 1.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 7. Expressive Little Flippers / Arms!
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (expr === 'shy') {
+      // Iconic 👉👈 poking flippers together (image #7!)
+      ctx.beginPath();
+      ctx.moveTo(-20, 14);
+      ctx.quadraticCurveTo(-11, 20, -3, 14);
+      ctx.moveTo(20, 14);
+      ctx.quadraticCurveTo(11, 20, 3, 14);
+      ctx.stroke();
+    } else if (expr === 'celebrate') {
+      // Happy raised wings + golden sparkles (image #6!)
+      ctx.beginPath();
+      ctx.moveTo(-24, 6);
+      ctx.quadraticCurveTo(-34, -4, -26, -12);
+      ctx.moveTo(24, 6);
+      ctx.quadraticCurveTo(34, -4, 26, -12);
+      ctx.stroke();
+
+      // Floating comic sparkles!
+      ctx.fillStyle = '#fff066';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      for (const [sx, sy, sr] of [[-26, -34, 6], [26, -32, 5.5], [22, -16, 4]]) {
+        const pulse = 0.8 + Math.sin(time * 12 + sx) * 0.25;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(pulse, pulse);
+        ctx.beginPath();
+        ctx.moveTo(0, -sr);
+        ctx.quadraticCurveTo(1, -1, sr, 0);
+        ctx.quadraticCurveTo(1, 1, 0, sr);
+        ctx.quadraticCurveTo(-1, 1, -sr, 0);
+        ctx.quadraticCurveTo(-1, -1, 0, -sr);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      // Cute cupped hands under chin (image #2!)
+      ctx.beginPath();
+      ctx.moveTo(-18, 16);
+      ctx.quadraticCurveTo(-9, 22, -4, 12);
+      ctx.moveTo(18, 16);
+      ctx.quadraticCurveTo(9, 22, 4, 12);
       ctx.stroke();
     }
 
     ctx.restore();
   }
 
-  // Cute Flying White Chibi Duck crossing the sky carrying a Golden Egg (+500!)
+  // Flying Meme White Duck crossing the sky carrying a Golden Egg (+500!)
   drawPterodactyl(flyer, time) {
     if (!flyer || !flyer.active) return;
     const ctx = this.ctx;
@@ -873,26 +1090,21 @@ class DinoRenderer {
     ctx.translate(flyer.x, flyer.y + bob);
 
     // Golden bonus aura
-    ctx.fillStyle = 'rgba(255, 232, 120, 0.3)';
+    ctx.fillStyle = 'rgba(255, 232, 120, 0.32)';
     ctx.beginPath();
     ctx.ellipse(0, 2, 34, 24, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Mini flying meme duck with flapping wings!
     ctx.save();
-    ctx.scale(flyer.vx >= 0 ? -1 : 1, 1);
-    ctx.rotate(Math.sin(time * 12) * 0.12);
-    if (this.duckLoaded) {
-      const sprite = this.duckWarmCanvas || this.duckImage;
-      const h = 52;
-      const w = h * (sprite.width / sprite.height);
-      ctx.drawImage(sprite, -w / 2, -h / 2 - 4, w, h);
-    }
+    ctx.scale(0.68, 0.68);
+    this._drawMemeDuck(0, -4, 'celebrate', time, 'flower', flyer.vx >= 0 ? 0 : Math.PI);
     ctx.restore();
 
     // Golden bonus egg underneath
     ctx.fillStyle = '#ffd43b';
-    ctx.strokeStyle = '#8f5a00';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#453e37';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.ellipse(0, 22, 8, 10, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -902,9 +1114,9 @@ class DinoRenderer {
     ctx.textAlign = 'center';
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = '#3b1804';
-    ctx.strokeText('+500!', 0, -28);
+    ctx.strokeText('+500!', 0, -32);
     ctx.fillStyle = '#fff3bf';
-    ctx.fillText('+500!', 0, -28);
+    ctx.fillText('+500!', 0, -32);
 
     ctx.restore();
   }
