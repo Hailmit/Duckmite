@@ -38,6 +38,12 @@ class DinoRenderer {
     };
     this.duckImage.src = 'assets/chibi_duck.png';
 
+    // Load Troll Smiling Duck cutout (peeks out from left pillar to mock the player!)
+    this.trollImage = new Image();
+    this.trollLoaded = false;
+    this.trollImage.onload = () => { this.trollLoaded = true; };
+    this.trollImage.src = 'assets/troll_duck.png';
+
     this._buildEggSprites();
   }
 
@@ -1117,6 +1123,74 @@ class DinoRenderer {
     ctx.strokeText('+500!', 0, -32);
     ctx.fillStyle = '#fff3bf';
     ctx.fillText('+500!', 0, -32);
+
+    ctx.restore();
+  }
+
+  // Cheeky Troll Smiling Duck peeking out from the left bamboo pillar to mock the player!
+  drawTrollDuck(progress, text, time) {
+    if (!this.trollLoaded || progress <= 0.01) return;
+    const ctx = this.ctx;
+    // Ease out back for juicy comedic pop-in
+    const ease = Math.min(1, progress);
+    const slide = -92 + ease * 116; // Peeks cleanly out from x = bounds.left
+    const wobble = Math.sin(time * 9) * 0.045;
+
+    ctx.save();
+    // Clip to right of left bamboo pillar so it emerges from behind the pillar!
+    ctx.beginPath();
+    ctx.rect(this.bounds.left, 0, this.bounds.right - this.bounds.left, this.bounds.bottom + 30);
+    ctx.clip();
+
+    const drawH = 128;
+    const drawW = drawH * (this.trollImage.width / this.trollImage.height);
+    const px = this.bounds.left + slide;
+    const py = 382;
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(0.56 + wobble);
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetX = 3;
+    ctx.shadowOffsetY = 4;
+    ctx.drawImage(this.trollImage, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+
+    // Comic speech bubble right beside its grinning face
+    if (text && ease > 0.55) {
+      const bx = this.bounds.left + 86;
+      const by = py - 56;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (ease - 0.55) / 0.35);
+      ctx.font = '700 13.5px Fredoka, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const bw = tw + 22;
+      const bh = 28;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#2b241c';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(bx, by - bh / 2, bw, bh, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Speech tail pointing down-left to duck's mouth
+      ctx.beginPath();
+      ctx.moveTo(bx + 10, by + bh / 2 - 1);
+      ctx.lineTo(bx - 4, by + bh / 2 + 10);
+      ctx.lineTo(bx + 22, by + bh / 2 - 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1f1a15';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + 11, by + 0.5);
+      ctx.restore();
+    }
 
     ctx.restore();
   }

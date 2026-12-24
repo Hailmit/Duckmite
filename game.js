@@ -125,6 +125,10 @@
     shakeMag: 0,
     celebrateTimer: 0,
     angryTimer: 0,
+    missStreak: 0,
+    trollTimer: 0,
+    trollProgress: 0,
+    trollText: '',
     time: 0,
     fossilsTotal: 0
   };
@@ -227,6 +231,9 @@
     state.floatingTexts = [];
     state.recoil = 0;
     state.celebrateTimer = 0;
+    state.missStreak = 0;
+    state.trollTimer = 0;
+    state.trollProgress = 0;
     state.flyer = { active: false, x: PLAY_LEFT - 40, y: 260, vx: 82, cooldown: 9 + Math.random() * 6 };
 
     const numColors = Math.min(4 + Math.floor((level - 1) / 2), EGG_PALETTE.length);
@@ -458,6 +465,8 @@
     }
 
     if (poppedCells.length > 0) {
+      state.missStreak = 0;
+      state.trollTimer = 0;
       state.combo++;
       if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
@@ -505,7 +514,13 @@
       }
     } else {
       state.combo = 0;
+      state.missStreak++;
       audio.playSnap();
+      if (state.missStreak >= 2) {
+        const taunts = ['Ủa bắn đi đâu zậy?', 'Hụt rồi kìa :))', 'Gà quá bro!', 'Nhắm kỹ vô!', 'Cười ẻ :))'];
+        state.trollText = taunts[Math.floor(Math.random() * taunts.length)];
+        state.trollTimer = 2.3;
+      }
     }
 
     while (state.grid.length > 0 && state.grid[state.grid.length - 1].every(e => !e)) {
@@ -668,6 +683,8 @@
 
   function endGame() {
     state.phase = 'gameover';
+    state.trollText = 'Thua rồi nha :))';
+    state.trollTimer = 999;
     audio.stopMusic();
     audio.playGameOver();
     updateHUD();
@@ -760,6 +777,11 @@
     if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
     if (state.celebrateTimer > 0) state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
     if (state.angryTimer > 0) state.angryTimer = Math.max(0, state.angryTimer - dt);
+    if (state.trollTimer > 0 && state.phase !== 'gameover') {
+      state.trollTimer = Math.max(0, state.trollTimer - dt);
+    }
+    const trollTarget = state.trollTimer > 0 ? 1 : 0;
+    state.trollProgress += (trollTarget - state.trollProgress) * Math.min(1, dt * 10);
 
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
@@ -957,7 +979,8 @@
       state.time
     );
 
-    // 10. Particles & Floating Texts
+    // 10. Cheeky Troll Smiling Duck peeking from left pillar + Particles & Floating Texts
+    renderer.drawTrollDuck(state.trollProgress, state.trollText, state.time);
     renderer.drawParticles(state.particles);
     renderer.drawFloatingTexts(state.floatingTexts);
 
