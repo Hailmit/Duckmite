@@ -39,62 +39,35 @@
     bottom: 510
   });
 
-  // Responsive uniform scaling (Desktop 800x600 4:3, Portrait Mobile zoomed 484x600 playfield!)
+  // Responsive uniform scaling (fills viewport cleanly on both Desktop and Mobile Portrait!)
   function fitStage() {
-    const isMobilePortrait = window.innerWidth <= 700 && window.innerHeight > window.innerWidth * 1.15;
+    const isMobilePortrait = window.innerWidth <= 700 && window.innerHeight > window.innerWidth * 1.1;
     document.body.classList.toggle('mobile-portrait', isMobilePortrait);
 
-    if (isMobilePortrait) {
-      const stageW = 484;
-      const stageH = 600;
-      const topH = 58;
-      const botH = 54;
-      const availW = window.innerWidth - 16;
-      const availH = window.innerHeight - topH - botH - 24;
-      const scale = Math.min(availW / (stageW + 10), availH / (stageH + 10), 1.15);
-      stageEl.style.transform = `scale(${Math.max(0.35, scale).toFixed(4)})`;
-      // Collapse outer margin so flex layout stays tight around the scaled box
-      const scaledH = (stageH + 10) * Math.max(0.35, scale);
-      const vMargin = (scaledH - (stageH + 10)) / 2;
-      stageEl.style.marginTop = `${vMargin.toFixed(1)}px`;
-      stageEl.style.marginBottom = `${vMargin.toFixed(1)}px`;
-    } else {
-      const pad = 16;
-      const scale = Math.min(
-        (window.innerWidth - pad) / (CANVAS_W + 12),
-        (window.innerHeight - pad) / (CANVAS_H + 12),
-        1.35
-      );
-      stageEl.style.transform = `scale(${Math.max(0.3, scale).toFixed(4)})`;
-      stageEl.style.marginTop = '0px';
-      stageEl.style.marginBottom = '0px';
-    }
+    const vp = stageEl.parentElement;
+    const availW = (vp ? vp.clientWidth : window.innerWidth) - 4;
+    const availH = (vp ? vp.clientHeight : window.innerHeight - 76) - 4;
+    const stageW = isMobilePortrait ? 484 : CANVAS_W;
+    const stageH = CANVAS_H;
+
+    const scale = Math.min(availW / stageW, availH / stageH, 1.35);
+    stageEl.style.transform = `scale(${Math.max(0.32, scale).toFixed(4)})`;
   }
   window.addEventListener('resize', fitStage);
   window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
   fitStage();
 
-  // UI elements
+  // Minimalist HUD elements
   const elScore = document.getElementById('score-val');
   const elHighScore = document.getElementById('highscore-val');
   const elLevel = document.getElementById('level-val');
-  const elGoalLabel = document.getElementById('goal-label');
-  const elGoalVal = document.getElementById('goal-val');
-  const elCombo = document.getElementById('combo-val');
+  const elGoalPill = document.getElementById('goal-pill');
+  const elComboPill = document.getElementById('combo-pill');
   const elStompBar = document.getElementById('stomp-bar');
-
-  // Mobile HUD mirrors
-  const elMScore = document.getElementById('m-score-val');
-  const elMLevel = document.getElementById('m-level-val');
-  const elMCombo = document.getElementById('m-combo-val');
-  const elMStompBar = document.getElementById('m-stomp-bar');
-  const mBtnSwap = document.getElementById('m-btn-swap');
-  const mBtnAim = document.getElementById('m-btn-aim');
-  const mBtnMusic = document.getElementById('m-btn-music');
-  const mBtnPause = document.getElementById('m-btn-pause');
-  const mBtnHome = document.getElementById('m-btn-home');
+  const elModeCaption = document.getElementById('mode-caption');
 
   const titleOverlay = document.getElementById('title-overlay');
+  const pauseOverlay = document.getElementById('pause-overlay');
   const endOverlay = document.getElementById('end-overlay');
   const elEndBadge = document.getElementById('end-badge');
   const elEndTitle = document.getElementById('end-title');
@@ -107,11 +80,20 @@
   const btnMenu = document.getElementById('btn-menu');
   const btnSwap = document.getElementById('btn-swap');
   const btnAim = document.getElementById('btn-aim');
-  const btnMusic = document.getElementById('btn-music');
-  const btnSfx = document.getElementById('btn-sfx');
+  const btnSound = document.getElementById('btn-sound');
   const btnPause = document.getElementById('btn-pause');
+  const btnResume = document.getElementById('btn-resume');
+  const btnPauseRestart = document.getElementById('btn-pause-restart');
   const btnHome = document.getElementById('btn-home');
-  const modeBtns = document.querySelectorAll('.plank-mode');
+  const btnMusicToggle = document.getElementById('btn-music-toggle');
+  const btnSfxToggle = document.getElementById('btn-sfx-toggle');
+  const modeBtns = document.querySelectorAll('.seg-btn');
+
+  const MODE_CAPTIONS = {
+    endless: 'Bắn vô tận, càng lên cao càng nhiều họa tiết.',
+    stomped: 'Dọn sạch bàn trước khi chân vịt khổng lồ đạp xuống.',
+    fossil: 'Làm rớt toàn bộ mảnh hóa thạch cổ đại để qua màn.'
+  };
 
   let highScore = Number(localStorage.getItem('dynomite_highscore') || 0);
   elHighScore.textContent = highScore.toLocaleString();
@@ -296,8 +278,8 @@
     state.nextEgg = makeRandomEgg(false);
 
     titleOverlay.classList.remove('visible');
+    pauseOverlay.classList.remove('visible');
     endOverlay.classList.remove('visible');
-    btnPause.textContent = 'PAUSE';
 
     updateHUD();
     audio.ensureContext();
@@ -306,29 +288,28 @@
 
   function updateHUD() {
     elScore.textContent = state.score.toLocaleString();
-    if (elMScore) elMScore.textContent = state.score.toLocaleString();
     if (state.score > highScore) {
       highScore = state.score;
       localStorage.setItem('dynomite_highscore', String(highScore));
     }
     elHighScore.textContent = highScore.toLocaleString();
     elLevel.textContent = state.level;
-    if (elMLevel) elMLevel.textContent = state.level;
-    const comboStr = `x${Math.max(1, state.combo)}`;
-    elCombo.textContent = comboStr;
-    if (elMCombo) elMCombo.textContent = comboStr;
+
+    if (state.combo > 1) {
+      elComboPill.textContent = `x${state.combo}`;
+      elComboPill.classList.remove('hidden');
+    } else {
+      elComboPill.classList.add('hidden');
+    }
 
     if (state.mode === 'endless') {
-      elGoalLabel.textContent = 'MODE';
-      elGoalVal.textContent = 'ENDLESS';
+      elGoalPill.textContent = 'ENDLESS';
     } else if (state.mode === 'stomped') {
       const { count } = countEggsOnBoard();
-      elGoalLabel.textContent = 'EGGS LEFT';
-      elGoalVal.textContent = `${count}`;
+      elGoalPill.textContent = `${count} TRỨNG`;
     } else {
       const { fossils } = countEggsOnBoard();
-      elGoalLabel.textContent = 'FOSSILS';
-      elGoalVal.textContent = `${state.fossilsTotal - fossils} / ${state.fossilsTotal}`;
+      elGoalPill.textContent = `HÓA THẠCH ${state.fossilsTotal - fossils}/${state.fossilsTotal}`;
     }
   }
 
@@ -691,8 +672,8 @@
     audio.playGameOver();
     updateHUD();
     elEndBadge.textContent = 'GAME OVER';
-    elEndTitle.textContent = 'STOMPED!';
-    elEndDesc.textContent = 'The dinosaur eggs reached the danger vine!';
+    elEndTitle.textContent = 'Bị đè rồi!';
+    elEndDesc.textContent = 'Đám trứng vịt đã chạm vạch nguy hiểm.';
     elEndScore.textContent = state.score.toLocaleString();
     elEndCombo.textContent = `x${state.maxCombo}`;
     endOverlay.classList.add('visible');
@@ -815,9 +796,7 @@
 
     // Ceiling stomp timer
     state.stompTimer += dt;
-    const stompPct = `${Math.min(100, (state.stompTimer / state.stompInterval) * 100)}%`;
-    elStompBar.style.width = stompPct;
-    if (elMStompBar) elMStompBar.style.width = stompPct;
+    elStompBar.style.width = `${Math.min(100, (state.stompTimer / state.stompInterval) * 100)}%`;
     if (state.stompTimer >= state.stompInterval) {
       state.stompTimer = 0;
       triggerCeilingPressure();
@@ -982,18 +961,6 @@
     renderer.drawParticles(state.particles);
     renderer.drawFloatingTexts(state.floatingTexts);
 
-    if (state.phase === 'paused') {
-      ctx.fillStyle = 'rgba(12, 28, 12, 0.62)';
-      ctx.fillRect(PLAY_LEFT, 0, PLAY_W, CANVAS_H);
-      ctx.font = '700 46px "Luckiest Guy", "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#2e1404';
-      ctx.strokeText('PAUSED', SHOOTER_X, CANVAS_H / 2);
-      ctx.fillStyle = '#ffd43b';
-      ctx.fillText('PAUSED', SHOOTER_X, CANVAS_H / 2);
-    }
-
     ctx.restore();
   }
 
@@ -1071,72 +1038,71 @@
       modeBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.mode = btn.dataset.mode;
+      if (elModeCaption) elModeCaption.textContent = MODE_CAPTIONS[state.mode] || '';
     });
   });
 
   btnPlay.addEventListener('click', () => startNewGame(state.mode, 1, false));
   btnRestart.addEventListener('click', () => startNewGame(state.mode, 1, false));
+  btnPauseRestart.addEventListener('click', () => startNewGame(state.mode, 1, false));
+
   function goHome() {
     state.phase = 'title';
     audio.stopMusic();
+    pauseOverlay.classList.remove('visible');
     endOverlay.classList.remove('visible');
     titleOverlay.classList.add('visible');
   }
   btnMenu.addEventListener('click', goHome);
   btnHome.addEventListener('click', goHome);
-  if (mBtnHome) mBtnHome.addEventListener('click', goHome);
 
   btnSwap.addEventListener('click', swapEggs);
-  if (mBtnSwap) mBtnSwap.addEventListener('click', swapEggs);
 
-  function toggleAim() {
+  btnAim.addEventListener('click', () => {
     state.aimGuide = !state.aimGuide;
     btnAim.classList.toggle('active', state.aimGuide);
-    btnAim.textContent = state.aimGuide ? 'AIM: ON' : 'AIM: OFF';
-    if (mBtnAim) {
-      mBtnAim.classList.toggle('active', state.aimGuide);
-      mBtnAim.textContent = state.aimGuide ? 'AIM' : 'AIM OFF';
-    }
-  }
-  btnAim.addEventListener('click', toggleAim);
-  if (mBtnAim) mBtnAim.addEventListener('click', toggleAim);
+  });
 
-  function toggleMusic() {
-    const next = !audio.musicEnabled;
+  function syncAudioUI() {
+    const anyOn = audio.musicEnabled || audio.sfxEnabled;
+    btnSound.classList.toggle('active', anyOn);
+    btnMusicToggle.classList.toggle('active', audio.musicEnabled);
+    btnMusicToggle.textContent = audio.musicEnabled ? 'Nhạc nền: Bật' : 'Nhạc nền: Tắt';
+    btnSfxToggle.classList.toggle('active', audio.sfxEnabled);
+    btnSfxToggle.textContent = audio.sfxEnabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
+  }
+
+  btnSound.addEventListener('click', () => {
+    const next = !(audio.musicEnabled || audio.sfxEnabled);
     audio.setMusic(next);
-    btnMusic.classList.toggle('active', next);
-    btnMusic.textContent = next ? 'MUSIC: ON' : 'MUSIC: OFF';
-    if (mBtnMusic) {
-      mBtnMusic.classList.toggle('active', next);
-      mBtnMusic.textContent = next ? 'MUSIC' : 'MUTE';
-    }
-  }
-  btnMusic.addEventListener('click', toggleMusic);
-  if (mBtnMusic) mBtnMusic.addEventListener('click', toggleMusic);
-
-  btnSfx.addEventListener('click', () => {
-    const next = !audio.sfxEnabled;
     audio.setSfx(next);
-    btnSfx.classList.toggle('active', next);
-    btnSfx.textContent = next ? 'SFX: ON' : 'SFX: OFF';
+    syncAudioUI();
+  });
+
+  btnMusicToggle.addEventListener('click', () => {
+    audio.setMusic(!audio.musicEnabled);
+    syncAudioUI();
+  });
+
+  btnSfxToggle.addEventListener('click', () => {
+    audio.setSfx(!audio.sfxEnabled);
+    syncAudioUI();
   });
 
   function togglePause() {
     if (state.phase === 'playing') {
       state.phase = 'paused';
       audio.stopMusic();
-      btnPause.textContent = 'RESUME';
-      if (mBtnPause) mBtnPause.textContent = 'PLAY';
+      pauseOverlay.classList.add('visible');
     } else if (state.phase === 'paused') {
       state.phase = 'playing';
       audio.startMusic();
-      btnPause.textContent = 'PAUSE';
-      if (mBtnPause) mBtnPause.textContent = 'PAUSE';
+      pauseOverlay.classList.remove('visible');
     }
   }
 
   btnPause.addEventListener('click', togglePause);
-  if (mBtnPause) mBtnPause.addEventListener('click', togglePause);
+  btnResume.addEventListener('click', togglePause);
 
   // Initial decorative board behind title screen
   startNewGame('endless', 1, false);
