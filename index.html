@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DUCKMITE! Deluxe — PopCap Classic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Luckiest+Guy&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <div class="viewport-center">
+    <!-- Mobile Portrait Top HUD Bar (shown only on narrow portrait phones) -->
+    <header class="mobile-top-hud" id="mobile-top-hud">
+      <div class="m-hud-item">
+        <span class="m-lbl">SCORE</span>
+        <span id="m-score-val" class="m-val">0</span>
+      </div>
+      <div class="m-hud-item">
+        <span class="m-lbl">LVL</span>
+        <span id="m-level-val" class="m-val">1</span>
+      </div>
+      <div class="m-hud-item">
+        <span class="m-lbl">COMBO</span>
+        <span id="m-combo-val" class="m-val orange">x1</span>
+      </div>
+      <div class="m-hud-item meter">
+        <span class="m-lbl">STOMP</span>
+        <div class="bamboo-track mini">
+          <div id="m-stomp-bar" class="bamboo-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Classic PopCap 4:3 800x600 Unified Stage -->
+    <div class="popcap-stage" id="popcap-stage">
+      <canvas id="game-canvas" width="800" height="600"></canvas>
+
+      <!-- LEFT SIDEBAR CARVED HUD OVERLAY (aligned with left stone wall x: 0..176) -->
+      <div class="hud-left">
+        <div class="popcap-mini-logo">
+          <span class="mini-dyno">DUCKMITE!</span>
+          <span class="mini-deluxe">DELUXE</span>
+        </div>
+
+        <div class="carved-plaque">
+          <div class="plaque-lbl">SCORE</div>
+          <div id="score-val" class="plaque-num">0</div>
+        </div>
+
+        <div class="carved-plaque">
+          <div class="plaque-lbl">HIGH SCORE</div>
+          <div id="highscore-val" class="plaque-num gold">0</div>
+        </div>
+
+        <div class="carved-plaque compact">
+          <div class="plaque-lbl">LEVEL</div>
+          <div id="level-val" class="plaque-num small">1</div>
+        </div>
+
+        <div class="carved-plaque compact">
+          <div class="plaque-lbl" id="goal-label">MODE</div>
+          <div id="goal-val" class="plaque-num green">ENDLESS</div>
+        </div>
+
+        <div class="bamboo-meter-wrap">
+          <div class="plaque-lbl">STOMP</div>
+          <div class="bamboo-track">
+            <div id="stomp-bar" class="bamboo-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR CARVED CONTROLS OVERLAY (aligned with right stone wall x: 624..800) -->
+      <div class="hud-right">
+        <div class="carved-plaque combo-box">
+          <div class="plaque-lbl">COMBO</div>
+          <div id="combo-val" class="plaque-num orange">x1</div>
+        </div>
+
+        <div class="plank-stack">
+          <button id="btn-swap" class="plank-btn wood" title="Swap Current & Next Egg (Space / Right-Click)">SWAP EGG</button>
+          <button id="btn-aim" class="plank-btn leaf active" title="Toggle Aim Guide">AIM: ON</button>
+          <button id="btn-music" class="plank-btn leaf active" title="Toggle Jungle Music">MUSIC: ON</button>
+          <button id="btn-sfx" class="plank-btn leaf active" title="Toggle Sound Effects">SFX: ON</button>
+          <button id="btn-pause" class="plank-btn wood">PAUSE</button>
+          <button id="btn-home" class="plank-btn red">MENU</button>
+        </div>
+
+        <div class="tips-stone">
+          <div class="tips-title">CONTROLS</div>
+          <div class="tips-line"><b>Aim:</b> Mouse</div>
+          <div class="tips-line"><b>Shoot:</b> Left Click</div>
+          <div class="tips-line"><b>Swap:</b> Right Click / Space</div>
+        </div>
+      </div>
+
+      <!-- FULL-BLEED POPCAP MAIN MENU OVERLAY -->
+      <div id="title-overlay" class="title-screen visible">
+        <div class="title-hero">
+          <div class="popcap-ribbon">POPCAP CLASSIC EDITION</div>
+          <h1 class="dynomite-wordmark" data-text="DUCKMITE!">DUCKMITE!</h1>
+          <div class="deluxe-ribbon">DELUXE</div>
+        </div>
+
+        <div class="title-menu-board">
+          <button class="plank-mode active" data-mode="endless">
+            <span class="pm-title">ENDLESS</span>
+            <span class="pm-sub">Classic survival — push back the rising tide of duck eggs!</span>
+          </button>
+          <button class="plank-mode" data-mode="stomped">
+            <span class="pm-title">STOMPED</span>
+            <span class="pm-sub">Clear all eggs before Mama Duck stomps the ceiling!</span>
+          </button>
+          <button class="plank-mode" data-mode="fossil">
+            <span class="pm-title">FOSSIL CHALLENGE</span>
+            <span class="pm-sub">Drop &amp; rescue every ancient fossil hidden in the eggs!</span>
+          </button>
+
+          <button id="btn-play" class="play-stone-btn">PLAY!</button>
+        </div>
+      </div>
+
+      <!-- GAME OVER / VICTORY OVERLAY -->
+      <div id="end-overlay" class="end-screen">
+        <div class="end-plank-modal">
+          <div id="end-badge" class="popcap-ribbon small">GAME OVER</div>
+          <h2 id="end-title" class="end-heading">STOMPED!</h2>
+          <p id="end-desc" class="end-sub">The eggs reached the danger vine!</p>
+          <div class="end-stats-row">
+            <div class="carved-plaque">
+              <div class="plaque-lbl">FINAL SCORE</div>
+              <div id="end-score" class="plaque-num gold">0</div>
+            </div>
+            <div class="carved-plaque">
+              <div class="plaque-lbl">BEST COMBO</div>
+              <div id="end-combo" class="plaque-num orange">x1</div>
+            </div>
+          </div>
+          <div class="end-btn-row">
+            <button id="btn-restart" class="play-stone-btn small">PLAY AGAIN</button>
+            <button id="btn-menu" class="plank-btn wood big">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Portrait Bottom Thumb Bar (shown only on narrow portrait phones) -->
+    <nav class="mobile-bottom-bar" id="mobile-bottom-bar">
+      <button id="m-btn-swap" class="plank-btn wood">SWAP</button>
+      <button id="m-btn-aim" class="plank-btn leaf active">AIM</button>
+      <button id="m-btn-music" class="plank-btn leaf active">MUSIC</button>
+      <button id="m-btn-pause" class="plank-btn wood">PAUSE</button>
+      <button id="m-btn-home" class="plank-btn red">MENU</button>
+    </nav>
+  </div>
+
+  <script src="audio.js?v=5"></script>
+  <script src="renderer.js?v=5"></script>
+  <script src="game.js?v=5"></script>
+</body>
+</html>
