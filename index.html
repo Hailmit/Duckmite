@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -99,10 +99,15 @@
 
         <!-- MINIMALIST GAME OVER OVERLAY -->
         <div id="end-overlay" class="modal-backdrop">
-          <div class="min-card compact">
-            <div id="end-badge" class="status-pill">GAME OVER</div>
-            <h2 id="end-title" class="modal-title">Bị đè rồi!</h2>
-            <p id="end-desc" class="brand-sub">Đám trứng đã chạm vạch nguy hiểm.</p>
+          <div class="min-card compact end-card">
+            <div class="end-troll-row">
+              <img id="end-meme-img" class="end-meme-img" src="assets/troll_duck.png" alt="Troll Duck" />
+              <div class="end-troll-info">
+                <div id="end-badge" class="status-pill">GAME OVER</div>
+                <h2 id="end-title" class="modal-title">Bị đè rồi!</h2>
+                <p id="end-desc" class="end-taunt">Thua rồi nha :))</p>
+              </div>
+            </div>
 
             <div class="stat-pair">
               <div class="stat-box">
@@ -123,8 +128,8 @@
     </main>
   </div>
 
-  <script src="audio.js?v=9"></script>
-  <script src="renderer.js?v=9"></script>
-  <script src="game.js?v=9"></script>
+  <script src="audio.js?v=10"></script>
+  <script src="renderer.js?v=10"></script>
+  <script src="game.js?v=10"></script>
 </body>
 </html>

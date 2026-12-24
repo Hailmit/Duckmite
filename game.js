@@ -74,6 +74,7 @@
   const elEndDesc = document.getElementById('end-desc');
   const elEndScore = document.getElementById('end-score');
   const elEndCombo = document.getElementById('end-combo');
+  const elEndMemeImg = document.getElementById('end-meme-img');
 
   const btnPlay = document.getElementById('btn-play');
   const btnRestart = document.getElementById('btn-restart');
@@ -716,6 +717,16 @@
     }
   }
 
+  const MEME_SRC = {
+    teeth: 'assets/troll_duck.png',
+    chad: 'assets/troll_chad.png',
+    confused: 'assets/troll_confused.png',
+    smug: 'assets/troll_smug.png',
+    shy: 'assets/troll_shy.png',
+    cry: 'assets/troll_cry.png',
+    swag: 'assets/troll_swag.png'
+  };
+
   function endGame() {
     state.phase = 'gameover';
     triggerMeme('gameover');
@@ -724,7 +735,10 @@
     updateHUD();
     elEndBadge.textContent = 'GAME OVER';
     elEndTitle.textContent = 'Bị đè rồi!';
-    elEndDesc.textContent = 'Đám trứng vịt đã chạm vạch nguy hiểm.';
+    elEndDesc.textContent = state.trollText || 'Thua rồi nha :))';
+    if (elEndMemeImg) {
+      elEndMemeImg.src = MEME_SRC[state.trollKind] || MEME_SRC.teeth;
+    }
     elEndScore.textContent = state.score.toLocaleString();
     elEndCombo.textContent = `x${state.maxCombo}`;
     endOverlay.classList.add('visible');

@@ -238,8 +238,47 @@ body.mobile-portrait #game-canvas {
 }
 
 .min-card.compact {
-  max-width: 310px;
-  padding: 24px 20px 20px;
+  max-width: 325px;
+  padding: 22px 20px 20px;
+}
+
+.end-troll-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.end-meme-img {
+  width: 86px;
+  height: 86px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  animation: trollWobble 1.6s ease-in-out infinite;
+}
+
+@keyframes trollWobble {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(4deg) scale(1.05); }
+}
+
+.end-troll-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.end-taunt {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--warm);
 }
 
 .brand-tag {
