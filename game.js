@@ -727,6 +727,17 @@
     swag: 'assets/troll_swag.png'
   };
 
+  const GAMEOVER_TITLES = [
+    'Bị đè bẹp dí!',
+    'Bể trứng rồi!',
+    'Nổ trứng luôn!',
+    'Trứng ốp la!',
+    'Toang cái ổ rồi!',
+    'Dập trứng rồi bro!',
+    'Banh chành ổ trứng!',
+    'Vỡ mộng trứng vịt!'
+  ];
+
   function endGame() {
     state.phase = 'gameover';
     triggerMeme('gameover');
@@ -734,7 +745,7 @@
     audio.playGameOver();
     updateHUD();
     elEndBadge.textContent = 'GAME OVER';
-    elEndTitle.textContent = 'Bị đè rồi!';
+    elEndTitle.textContent = GAMEOVER_TITLES[Math.floor(Math.random() * GAMEOVER_TITLES.length)];
     elEndDesc.textContent = state.trollText || 'Thua rồi nha :))';
     if (elEndMemeImg) {
       elEndMemeImg.src = MEME_SRC[state.trollKind] || MEME_SRC.teeth;
