@@ -38,11 +38,22 @@ class DinoRenderer {
     };
     this.duckImage.src = 'assets/chibi_duck.png';
 
-    // Load Troll Smiling Duck cutout (peeks out from left pillar to mock the player!)
-    this.trollImage = new Image();
-    this.trollLoaded = false;
-    this.trollImage.onload = () => { this.trollLoaded = true; };
-    this.trollImage.src = 'assets/troll_duck.png';
+    // Load all 7 Meme Duck cutouts (peeking out from left pillar to react to gameplay!)
+    this.trollSprites = {};
+    const memeFiles = {
+      teeth: 'assets/troll_duck.png',
+      chad: 'assets/troll_chad.png',
+      confused: 'assets/troll_confused.png',
+      smug: 'assets/troll_smug.png',
+      shy: 'assets/troll_shy.png',
+      cry: 'assets/troll_cry.png',
+      swag: 'assets/troll_swag.png'
+    };
+    for (const [key, src] of Object.entries(memeFiles)) {
+      const im = new Image();
+      im.src = src;
+      this.trollSprites[key] = im;
+    }
 
     this._buildEggSprites();
   }
@@ -1127,34 +1138,35 @@ class DinoRenderer {
     ctx.restore();
   }
 
-  // Cheeky Troll Smiling Duck peeking out from the left bamboo pillar to mock the player!
-  drawTrollDuck(progress, text, time) {
-    if (!this.trollLoaded || progress <= 0.01) return;
+  // Cheeky Meme Duck peeking out from the left bamboo pillar (supports all 7 meme sprites!)
+  drawTrollDuck(progress, text, time, kind = 'teeth') {
+    const img = this.trollSprites[kind] || this.trollSprites.teeth;
+    if (!img || !img.complete || img.naturalWidth === 0 || progress <= 0.01) return;
     const ctx = this.ctx;
-    // Ease out back for juicy comedic pop-in
     const ease = Math.min(1, progress);
-    const slide = -92 + ease * 116; // Peeks cleanly out from x = bounds.left
+    const slide = -92 + ease * 116;
     const wobble = Math.sin(time * 9) * 0.045;
 
     ctx.save();
-    // Clip to right of left bamboo pillar so it emerges from behind the pillar!
     ctx.beginPath();
     ctx.rect(this.bounds.left, 0, this.bounds.right - this.bounds.left, this.bounds.bottom + 30);
     ctx.clip();
 
-    const drawH = 128;
-    const drawW = drawH * (this.trollImage.width / this.trollImage.height);
+    const maxDim = 126;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const drawH = ratio >= 1 ? maxDim / ratio : maxDim;
+    const drawW = ratio >= 1 ? maxDim : maxDim * ratio;
     const px = this.bounds.left + slide;
     const py = 382;
 
     ctx.save();
     ctx.translate(px, py);
-    ctx.rotate(0.56 + wobble);
+    ctx.rotate(0.42 + wobble);
     ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
     ctx.shadowBlur = 10;
     ctx.shadowOffsetX = 3;
     ctx.shadowOffsetY = 4;
-    ctx.drawImage(this.trollImage, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
 
     // Comic speech bubble right beside its grinning face

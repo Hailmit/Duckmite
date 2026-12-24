@@ -129,6 +129,7 @@
     trollTimer: 0,
     trollProgress: 0,
     trollText: '',
+    trollKind: 'teeth',
     time: 0,
     fossilsTotal: 0
   };
@@ -499,8 +500,10 @@
         audio.playDrop(dropped.length);
         state.celebrateTimer = 1.4;
         spawnFloatingText(SHOOTER_X, centerPos.y + 32, `AVALANCHE! +${dropPts}`, '#8ce99a', 25);
+        triggerMeme('hype');
       } else if (poppedCells.length >= 5 || state.combo >= 2) {
         state.celebrateTimer = 1.0;
+        triggerMeme('hype');
       }
 
       if (state.mode === 'endless') {
@@ -517,9 +520,7 @@
       state.missStreak++;
       audio.playSnap();
       if (state.missStreak >= 2) {
-        const taunts = ['Ủa bắn đi đâu zậy?', 'Hụt rồi kìa :))', 'Gà quá bro!', 'Nhắm kỹ vô!', 'Cười ẻ :))'];
-        state.trollText = taunts[Math.floor(Math.random() * taunts.length)];
-        state.trollTimer = 2.3;
+        triggerMeme('miss');
       }
     }
 
@@ -621,6 +622,37 @@
     return dropped;
   }
 
+  function triggerMeme(category) {
+    const pools = {
+      miss: [
+        { kind: 'teeth',    text: 'Hụt rồi kìa :))' },
+        { kind: 'confused', text: 'Ủa bắn đi đâu zậy?' },
+        { kind: 'smug',     text: 'Gà quá bro!' },
+        { kind: 'shy',      text: 'Hơi hụt xíu 👉👈' },
+        { kind: 'teeth',    text: 'Cười ẻ :))' }
+      ],
+      hype: [
+        { kind: 'chad', text: 'Đỉnh nóc kịch trần!' },
+        { kind: 'swag', text: 'Out trình luôn!' },
+        { kind: 'smug', text: 'Dễ ợt :))' }
+      ],
+      danger: [
+        { kind: 'cry',  text: 'Cứu tuiii!!' },
+        { kind: 'cry',  text: 'Sắp bị đè rồi!!' }
+      ],
+      gameover: [
+        { kind: 'teeth', text: 'Thua rồi nha :))' },
+        { kind: 'cry',   text: 'Toang rồi ông giáo!' },
+        { kind: 'smug',  text: 'Gà quá bro :))' }
+      ]
+    };
+    const list = pools[category] || pools.miss;
+    const pick = list[Math.floor(Math.random() * list.length)];
+    state.trollKind = pick.kind;
+    state.trollText = pick.text;
+    state.trollTimer = category === 'gameover' ? 999 : 2.3;
+  }
+
   function triggerCeilingPressure() {
     audio.playStomp();
     triggerShake(0.24, 6);
@@ -637,6 +669,9 @@
       state.grid.unshift(newRow);
     } else {
       state.ceilingY += ROW_H;
+    }
+    if (getLowestEggY() > DANGER_Y - 110) {
+      triggerMeme('danger');
     }
     checkWinOrLoss();
   }
@@ -683,8 +718,7 @@
 
   function endGame() {
     state.phase = 'gameover';
-    state.trollText = 'Thua rồi nha :))';
-    state.trollTimer = 999;
+    triggerMeme('gameover');
     audio.stopMusic();
     audio.playGameOver();
     updateHUD();
@@ -979,8 +1013,8 @@
       state.time
     );
 
-    // 10. Cheeky Troll Smiling Duck peeking from left pillar + Particles & Floating Texts
-    renderer.drawTrollDuck(state.trollProgress, state.trollText, state.time);
+    // 10. Cheeky Meme Duck peeking from left pillar + Particles & Floating Texts
+    renderer.drawTrollDuck(state.trollProgress, state.trollText, state.time, state.trollKind);
     renderer.drawParticles(state.particles);
     renderer.drawFloatingTexts(state.floatingTexts);
 
