@@ -64,7 +64,6 @@
   const elGoalPill = document.getElementById('goal-pill');
   const elComboPill = document.getElementById('combo-pill');
   const elStompBar = document.getElementById('stomp-bar');
-  const elModeCaption = document.getElementById('mode-caption');
 
   const titleOverlay = document.getElementById('title-overlay');
   const pauseOverlay = document.getElementById('pause-overlay');
@@ -89,12 +88,6 @@
   const btnMusicToggle = document.getElementById('btn-music-toggle');
   const btnSfxToggle = document.getElementById('btn-sfx-toggle');
   const modeBtns = document.querySelectorAll('.seg-btn');
-
-  const MODE_CAPTIONS = {
-    endless: 'Bắn vô tận, càng lên cao càng nhiều họa tiết.',
-    stomped: 'Dọn sạch bàn trước khi chân vịt khổng lồ đạp xuống.',
-    fossil: 'Làm rớt toàn bộ mảnh hóa thạch cổ đại để qua màn.'
-  };
 
   let highScore = Number(localStorage.getItem('dynomite_highscore') || 0);
   elHighScore.textContent = highScore.toLocaleString();
@@ -1120,7 +1113,6 @@
       modeBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.mode = btn.dataset.mode;
-      if (elModeCaption) elModeCaption.textContent = MODE_CAPTIONS[state.mode] || '';
     });
   });
 
